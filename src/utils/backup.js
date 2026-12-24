@@ -173,17 +173,23 @@ export function downloadBackup(storage = typeof window !== "undefined" ? window.
 }
 
 export async function importBackupFile(file, storage, replaceState) {
-  if (!file) return false;
-  const text = await file.text();
-  const backup = parseAndValidateBackup(text);
+  try{
+    if (!file) return false;
+    const text = await file.text();
+    const backup = parseAndValidateBackup(text);
 
-  const confirmed = window.confirm(
-    "Replace all existing tasks, goals, and productivity logs with this backup?"
-  );
-  if (!confirmed) return false;
+    const confirmed = window.confirm(
+      "Replace all existing tasks, goals, and productivity logs with this backup?"
+    );
+    if (!confirmed) return false;
 
-  const imported = applyBackup(storage, backup);
-  replaceState(imported.tasks, imported.logs);
-  window.dispatchEvent(new Event("study-sphere-data-updated"));
-  return true;
+    const imported = applyBackup(storage, backup);
+    replaceState(imported.tasks, imported.logs);
+    window.dispatchEvent(new Event("study-sphere-data-updated"));
+    window.alert("Study data imported successfully");
+    return true;
+  }catch(error){
+    window.alert(error.message || "Failed to import backup");
+    return false;
+  }
 }
